@@ -23,3 +23,16 @@ class Settings:
         self.bullet_h = 25
         self.bullet_color = (255, 0, 0)
         self.bullet_speed = 5
+
+        self.alien_file = self.image_folder / 'enemy_4.png'
+        self.alien_w = 60
+        self.alien_h = 60
+
+        self.alien_speed = 2
+
+# Alien fleet
+        self.fleet_drop_speed = 20
+        self.fleet_direction = 1
+
+# Explosion sound
+        self.explosion_sound_file = self.sound_folder / 'impactSound.mp3'
