@@ -11,11 +11,16 @@ import pygame
 from settings import Settings
 from ship import Ship  
 from bullet import Bullet
+from alien_fleet import AlienFleet
+from game_stats import GameStats
 
 
 class AlienInvasion:
 
     def __init__(self) -> None: 
+
+        pygame.init()
+        pygame.mixer.init()
         self.settings = Settings()
         self.screen = pygame.display.set_mode(
             (self.settings.screen_w, self.settings.screen_h)
@@ -32,6 +37,11 @@ class AlienInvasion:
         self.bg_image,
         (self.settings.screen_w, self.settings.screen_h)
 )
+        self.ship = Ship(self)
+        self.bullets = pygame.sprite.Group()
+        self.aliens = AlienFleet(self)
+        self.stats = GameStats(self)
+
 
     def run_game(self) -> None:
         # Game Loop
@@ -48,11 +58,15 @@ class AlienInvasion:
 
             self.ship.update()
             self.bullets.update()
+            self.aliens.update()
             self.screen.blit(self.bg_image, (0, 0))
             self.ship.draw()
+            self.aliens.draw()
 
             for bullet in self.bullets.sprites():
                 bullet.draw_bullet()
+
+        
 
 
             pygame.display.flip() 
