@@ -87,6 +87,16 @@ class AlienInvasion:
         new_bullet = Bullet(self)
         self.bullets.add(new_bullet)
         self.laser_sound.play()
+        self.explosion_sound = pygame.mixer.Sound(
+        self.settings.explosion_sound_file
+)
+        # Check for laser and alien collisions
+collisions = pygame.sprite.groupcollide(
+    self.bullets, self.aliens.aliens, True, True
+)
+
+if collisions:
+    self.explosion_sound.play()
 
     def _check_keyup_event(self, event) -> None:
         if event.key == pygame.K_RIGHT:

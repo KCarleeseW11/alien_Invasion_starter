@@ -40,6 +40,5 @@ class Ship:
     def draw(self)-> None:
         self.screen.blit(self.image, self.rect)
 
-                                        
 
 
