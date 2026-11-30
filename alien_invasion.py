@@ -13,6 +13,7 @@ from ship import Ship
 from bullet import Bullet
 from alien_fleet import AlienFleet
 from game_stats import GameStats
+from explosion import Explosion
 
 
 class AlienInvasion:
@@ -29,9 +30,11 @@ class AlienInvasion:
 
         self.running = True
         self.clock = pygame.time.Clock()
-        self.ship = Ship(self)
-        self.bullets = pygame.sprite.Group()
+        
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
+        self.explosion_sound = pygame.mixer.Sound(
+            self.settings.explosion_sound_file
+)
         self.bg_image = pygame.image.load(self.settings.bg_file)
         self.bg_image = pygame.transform.scale(
         self.bg_image,
@@ -41,6 +44,7 @@ class AlienInvasion:
         self.bullets = pygame.sprite.Group()
         self.aliens = AlienFleet(self)
         self.stats = GameStats(self)
+        self.explosions = []
 
 
     def run_game(self) -> None:
@@ -59,6 +63,22 @@ class AlienInvasion:
             self.ship.update()
             self.bullets.update()
             self.aliens.update()
+
+            # Check for laser and alien collisions
+            collisions = pygame.sprite.groupcollide(
+                self.bullets, self.aliens.aliens, True, True
+            )
+
+            if collisions:
+                self.explosion_sound.play()
+
+                for aliens_hit in collisions.values():
+                    for alien in aliens_hit:
+                        self.explosions.append(
+                            Explosion(alien.rect.center)
+                        )
+
+            # Draw background and game objects
             self.screen.blit(self.bg_image, (0, 0))
             self.ship.draw()
             self.aliens.draw()
@@ -66,12 +86,20 @@ class AlienInvasion:
             for bullet in self.bullets.sprites():
                 bullet.draw_bullet()
 
-        
+            # Draw explosions
+            self.explosions = [
+                explosion for explosion in self.explosions
+                if explosion.draw(self.screen)
+            ]
 
-
-            pygame.display.flip() 
+            pygame.display.flip()
             self.clock.tick(self.settings.FPS)
 
+    def _check_keyup_event(self, event) -> None:
+        if event.key == pygame.K_RIGHT:
+            self.ship.moving_right = False
+        elif event.key == pygame.K_LEFT:
+            self.ship.moving_left = False
     def _check_keydown_event(self, event) -> None:
         if event.key == pygame.K_RIGHT:
             self.ship.moving_right = True
@@ -87,26 +115,6 @@ class AlienInvasion:
         new_bullet = Bullet(self)
         self.bullets.add(new_bullet)
         self.laser_sound.play()
-        self.explosion_sound = pygame.mixer.Sound(
-        self.settings.explosion_sound_file
-)
-        # Check for laser and alien collisions
-collisions = pygame.sprite.groupcollide(
-    self.bullets, self.aliens.aliens, True, True
-)
-
-if collisions:
-    self.explosion_sound.play()
-
-    def _check_keyup_event(self, event) -> None:
-        if event.key == pygame.K_RIGHT:
-            self.ship.moving_right = False
-        elif event.key == pygame.K_LEFT:
-            self.ship.moving_left = False
 
 
-if __name__ == '__main__':
-    ai = AlienInvasion()
-    ai.run_game()
-    pygame.quit()
-    sys.exit()
+       
