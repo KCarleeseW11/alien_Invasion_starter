@@ -5,7 +5,7 @@ class Settings:
         self.screen_w = 1200
         self.screen_h = 800
         self.FPS = 60
-        self.bg_file = Path.cwd() / 'Assets' / 'images'
+        
        
         self.image_folder = Path.cwd() / 'Assets' / 'images'
         self.sound_folder = Path.cwd() / 'Assets' / 'sound'
@@ -36,3 +36,5 @@ class Settings:
 
 # Explosion sound
         self.explosion_sound_file = self.sound_folder / 'impactSound.mp3'
+        self.background_music_file = self.sound_folder / 'retro_space_background.wav'
+        self.button_sound_file = self.sound_folder / 'button_click.mp3'

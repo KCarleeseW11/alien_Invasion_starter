@@ -32,9 +32,12 @@ class AlienInvasion:
         self.clock = pygame.time.Clock()
         
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound_file)
-        self.explosion_sound = pygame.mixer.Sound(
-            self.settings.explosion_sound_file
-)
+        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound_file)
+        self.button_sound = pygame.mixer.Sound(str(self.settings.button_sound_file))
+
+        pygame.mixer.music.load(self.settings.background_music_file)
+        pygame.mixer.music.play(-1)
+       
         self.bg_image = pygame.image.load(self.settings.bg_file)
         self.bg_image = pygame.transform.scale(
         self.bg_image,
@@ -115,6 +118,9 @@ class AlienInvasion:
         new_bullet = Bullet(self)
         self.bullets.add(new_bullet)
         self.laser_sound.play()
-
+        
+if __name__ == '__main__':
+    ai = AlienInvasion()
+    ai.run_game()
 
        
