@@ -14,6 +14,7 @@ from bullet import Bullet
 from alien_fleet import AlienFleet
 from game_stats import GameStats
 from explosion import Explosion
+from button import Button
 
 
 class AlienInvasion:
@@ -48,6 +49,8 @@ class AlienInvasion:
         self.aliens = AlienFleet(self)
         self.stats = GameStats(self)
         self.explosions = []
+        self.play_button = Button(self, "Play")
+
 
 
     def run_game(self) -> None:
@@ -57,15 +60,25 @@ class AlienInvasion:
                 if event.type == pygame.QUIT:
                     self.running = False
 
+                elif event.type == pygame.MOUSEBUTTONDOWN:
+                    mouse_pos = pygame.mouse.get_pos()
+
+                    if self.play_button.rect.collidepoint(mouse_pos):
+                        if not self.stats.game_active:
+                            self.button_sound.play()
+                            self.stats.game_active = True
+
                 elif event.type == pygame.KEYDOWN:
-                    self._check_keydown_event(event)
+                    if self.stats.game_active:
+                        self._check_keydown_event(event)
 
                 elif event.type == pygame.KEYUP:
                     self._check_keyup_event(event)
 
-            self.ship.update()
-            self.bullets.update()
-            self.aliens.update()
+            if self.stats.game_active:
+                self.ship.update()
+                self.bullets.update()
+                self.aliens.update()
 
             # Check for laser and alien collisions
             collisions = pygame.sprite.groupcollide(
@@ -83,11 +96,19 @@ class AlienInvasion:
 
             # Draw background and game objects
             self.screen.blit(self.bg_image, (0, 0))
+
             self.ship.draw()
             self.aliens.draw()
 
             for bullet in self.bullets.sprites():
                 bullet.draw_bullet()
+
+            if not self.stats.game_active:
+                self.play_button.draw_button()
+
+            pygame.display.flip()
+
+            
 
             # Draw explosions
             self.explosions = [

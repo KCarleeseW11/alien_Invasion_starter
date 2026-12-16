@@ -7,4 +7,4 @@ class GameStats:
 
     def reset_stats(self):
         """Initialize game statistics."""
-        self.game_active = True
+        self.game_active = False
